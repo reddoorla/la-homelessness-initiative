@@ -1,6 +1,6 @@
 // The privacy page's landmark and meta description must not depend on the draft
-// flag. PRIVACY_POLICY_DRAFT is `true` today, so the smoke suite only ever sees
-// the draft render; this spec renders the component server-side with `draft`
+// flag. PRIVACY_POLICY_DRAFT is `false` today (the final policy), so the smoke
+// suite only ever sees the final render; this spec renders the component server-side with `draft`
 // both ways, through the site's own Vite config (so `$lib` and the Svelte
 // compiler resolve as they do in a build). It opens no page, so it needs no
 // browser. P1-97, #81: the fleet render check marked the site Broken for a
