@@ -85,3 +85,12 @@ test("/ carries the Search Console verification tag", async ({ page }) => {
     "SxgTLP4VyWHWcz3BeKJ2CyLdcr_NO3WPqkwGTKWWTWg",
   );
 });
+
+// The policy is final (decision 2026-12-10-1959, answer 2(a)): a visitor sees
+// no DRAFT banner, and the page does not ask search engines to skip it.
+test("/privacy is the final policy: no DRAFT banner, no noindex", async ({ page }) => {
+  await page.goto("/privacy", { waitUntil: "domcontentloaded" });
+  await expect(page.getByRole("heading", { level: 1, name: "Privacy Policy" })).toBeVisible();
+  await expect(page.getByTestId("privacy-draft")).toHaveCount(0);
+  await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(0);
+});
