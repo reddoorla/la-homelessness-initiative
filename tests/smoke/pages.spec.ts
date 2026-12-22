@@ -61,7 +61,9 @@ for (const path of [...smokeRoutes.map((r) => r.path), "/does-not-exist"]) {
     expect(headers["x-frame-options"]).toBe("SAMEORIGIN");
     expect(headers["x-content-type-options"]).toBe("nosniff");
     expect(headers["referrer-policy"]).toBe("strict-origin-when-cross-origin");
-    expect(headers["permissions-policy"]).toContain("camera=()");
+    expect(headers["permissions-policy"]).toBe(
+      "camera=(), microphone=(), geolocation=(), interest-cohort=()",
+    );
     expect(headers["cross-origin-opener-policy"]).toBe("same-origin");
   });
 }
