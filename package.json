@@ -15,7 +15,7 @@
     "test": "pnpm test:smoke"
   },
   "type": "module",
-  "packageManager": "pnpm@12.5.1",
+  "packageManager": "pnpm@12.10.0",
   "engines": {
     "node": ">=20"
   },
