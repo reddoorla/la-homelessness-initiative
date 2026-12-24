@@ -51,6 +51,23 @@ for (const route of smokeRoutes) {
   });
 }
 
+// netlify.toml's [[headers]] reach only CDN-served files, and every route here is
+// rendered by the SvelteKit function, so src/hooks.server.ts sets the same
+// headers on rendered responses. Without the hook a page can be framed by any
+// origin. `/does-not-exist` covers the error path, which the hook also wraps.
+for (const path of [...smokeRoutes.map((r) => r.path), "/does-not-exist"]) {
+  test(`${path} is served with the security headers netlify.toml declares`, async ({ request }) => {
+    const headers = (await request.get(path)).headers();
+    expect(headers["x-frame-options"]).toBe("SAMEORIGIN");
+    expect(headers["x-content-type-options"]).toBe("nosniff");
+    expect(headers["referrer-policy"]).toBe("strict-origin-when-cross-origin");
+    expect(headers["permissions-policy"]).toBe(
+      "camera=(), microphone=(), geolocation=(), interest-cohort=()",
+    );
+    expect(headers["cross-origin-opener-policy"]).toBe("same-origin");
+  });
+}
+
 // The fleet render check fails a site whose served HTML for any route lacks a
 // non-empty <meta name="description"> (reddoor-maintenance src/audits/browser.ts,
 // parsed from the raw HTML, i.e. what crawlers see). Every HTML route, the ones
