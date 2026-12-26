@@ -47,8 +47,17 @@ async function kitOptions(): Promise<Record<string, unknown>> {
 }
 
 async function withNetlifyEnv<T>(run: () => Promise<T>): Promise<T> {
-  const names = ["NETLIFY", "URL", "DEPLOY_URL", "DEPLOY_PRIME_URL", "SITE_NAME"] as const;
+  const names = [
+    "NETLIFY",
+    "URL",
+    "DEPLOY_URL",
+    "DEPLOY_PRIME_URL",
+    "SITE_NAME",
+    "VITE_REDDOOR_GATE_FIXTURES",
+  ] as const;
   const saved = Object.fromEntries(names.map((n) => [n, process.env[n]]));
+  // sveltekit.config.js refuses to load with this one set on Netlify.
+  delete process.env.VITE_REDDOOR_GATE_FIXTURES;
   Object.assign(process.env, {
     NETLIFY: "true",
     URL: "https://www.example.com",
@@ -97,20 +106,27 @@ test.describe("the SvelteKit config reaches the sveltekit() plugin", () => {
 // there would pass a check that leaves it out.
 test.describe("the origin", () => {
   test("is never kit's paths.origin or a CSRF list, on Netlify or off it", async () => {
-    const r = spawnSync(
-      process.execPath,
-      [
-        "-e",
-        `import("./sveltekit.config.js").then((m) => console.log(JSON.stringify({ paths: m.default.paths ?? null, csrf: m.default.csrf ?? null })))`,
-      ],
-      {
-        cwd: repoRoot,
-        env: { ...process.env, NETLIFY: "true", URL: "https://www.example.com" },
-        encoding: "utf-8",
-      },
-    );
-    expect(r.status, r.stderr).toBe(0);
-    expect(JSON.parse(r.stdout)).toEqual({ paths: null, csrf: null });
+    for (const NETLIFY of ["true", ""]) {
+      const r = spawnSync(
+        process.execPath,
+        [
+          "-e",
+          `import("./sveltekit.config.js").then((m) => console.log(JSON.stringify({ paths: m.default.paths ?? null, csrf: m.default.csrf ?? null })))`,
+        ],
+        {
+          cwd: repoRoot,
+          env: {
+            ...process.env,
+            VITE_REDDOOR_GATE_FIXTURES: "",
+            NETLIFY,
+            URL: "https://www.example.com",
+          },
+          encoding: "utf-8",
+        },
+      );
+      expect(r.status, r.stderr).toBe(0);
+      expect(JSON.parse(r.stdout), `NETLIFY=${NETLIFY}`).toEqual({ paths: null, csrf: null });
+    }
     const options = await withNetlifyEnv(kitOptions);
     expect((options.paths as { origin?: string }).origin).toBeUndefined();
     expect((options.csrf as { trustedOrigins: string[] }).trustedOrigins).toEqual([]);
