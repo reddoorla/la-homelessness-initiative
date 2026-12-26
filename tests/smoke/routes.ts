@@ -9,15 +9,19 @@
 // placeholder starter, `/` returns 404 (the Prismic lookup throws → error(404)),
 // so the `/` case only goes green after Prismic is wired — by design, since the
 // gate is about real site health. This site is a bespoke single-page build with
-// no shared <footer>, so the hydration marker is `main` (the layout's main
-// content region), present once `/` paints.
+// no shared <footer>, so the content marker is `main`.
+//
+// `hydrationMarker` is content the server HTML already holds, so seeing it does
+// not prove the client took over. pages.spec.ts also waits, on every route with
+// a marker, for `html[data-hydrated]`, which `+layout.svelte` sets in onMount.
 
 export type SmokeRoute = {
   /** Route path to visit, e.g. "/" or "/about". */
   path: string;
   /** Human-readable label used in the test title. */
   name: string;
-  /** CSS selector asserted visible after load (hydration proof). Default: skip. */
+  /** CSS selector asserted visible after load. A route with one is a page, so
+   *  it must also hydrate (`html[data-hydrated]`). Default: skip both. */
   hydrationMarker?: string;
   /** Expected HTTP status. Default: 200. */
   expectStatus?: number;
