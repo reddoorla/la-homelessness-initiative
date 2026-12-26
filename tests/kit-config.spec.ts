@@ -5,8 +5,8 @@
 //   - the config object never reaching the plugin (the adapter would just
 //     vanish);
 //   - a svelte.config.js coming back beside it (kit 3 refuses to start);
-//   - `paths.origin` being set, which in kit 3 is also the only origin the
-//     CSRF check accepts, so the contact form answers 403 on every other host;
+//   - `paths.origin` being set, which pins the canonical and prerender origin
+//     to one host whatever host the page is served on;
 //   - an environment variable read in src/ but not declared in src/env.ts,
 //     which kit 3 turns into `undefined` with only a build warning;
 //   - a `$app/stores` import, whose stores throw `app_stores_removed`.
@@ -47,9 +47,19 @@ async function kitOptions(): Promise<Record<string, unknown>> {
 }
 
 async function withNetlifyEnv<T>(run: () => Promise<T>): Promise<T> {
-  const names = ["URL", "DEPLOY_URL", "DEPLOY_PRIME_URL", "SITE_NAME"] as const;
+  const names = [
+    "NETLIFY",
+    "URL",
+    "DEPLOY_URL",
+    "DEPLOY_PRIME_URL",
+    "SITE_NAME",
+    "VITE_REDDOOR_GATE_FIXTURES",
+  ] as const;
   const saved = Object.fromEntries(names.map((n) => [n, process.env[n]]));
+  // sveltekit.config.js refuses to load with this one set on Netlify.
+  delete process.env.VITE_REDDOOR_GATE_FIXTURES;
   Object.assign(process.env, {
+    NETLIFY: "true",
     URL: "https://www.example.com",
     DEPLOY_URL: "https://6123abc--example-site.netlify.app",
     DEPLOY_PRIME_URL: "https://deploy-preview-4--example-site.netlify.app",
@@ -87,26 +97,36 @@ test.describe("the SvelteKit config reaches the sveltekit() plugin", () => {
   });
 });
 
-// Kit 3's `paths.origin` is both the prerender origin and the only origin its
-// CSRF check accepts a form POST from. Set on Netlify, the contact form
-// answered 403 on a domain alias and on a custom domain attached after the
-// last build (measured on reddoor-starter#187's built server).
+// Kit 3's `paths.origin` is the canonical and prerender origin, and the only
+// origin its CSRF check accepts a form POST from. This site's contact form posts
+// `application/json`, which that check never inspects, so here a set origin does
+// not break the form; it pins the canonical address to one host. The CSRF list
+// is held empty too, so a future native form post works on every host.
+// NETLIFY is set because the config already gates on it: an origin set only
+// there would pass a check that leaves it out.
 test.describe("the origin", () => {
-  test("is never kit's paths.origin or a CSRF list, so the form posts from any host it is served on", async () => {
-    const r = spawnSync(
-      process.execPath,
-      [
-        "-e",
-        `import("./sveltekit.config.js").then((m) => console.log(JSON.stringify({ paths: m.default.paths ?? null, csrf: m.default.csrf ?? null })))`,
-      ],
-      {
-        cwd: repoRoot,
-        env: { ...process.env, URL: "https://www.example.com" },
-        encoding: "utf-8",
-      },
-    );
-    expect(r.status, r.stderr).toBe(0);
-    expect(JSON.parse(r.stdout)).toEqual({ paths: null, csrf: null });
+  test("is never kit's paths.origin or a CSRF list, on Netlify or off it", async () => {
+    for (const NETLIFY of ["true", ""]) {
+      const r = spawnSync(
+        process.execPath,
+        [
+          "-e",
+          `import("./sveltekit.config.js").then((m) => console.log(JSON.stringify({ paths: m.default.paths ?? null, csrf: m.default.csrf ?? null })))`,
+        ],
+        {
+          cwd: repoRoot,
+          env: {
+            ...process.env,
+            VITE_REDDOOR_GATE_FIXTURES: "",
+            NETLIFY,
+            URL: "https://www.example.com",
+          },
+          encoding: "utf-8",
+        },
+      );
+      expect(r.status, r.stderr).toBe(0);
+      expect(JSON.parse(r.stdout), `NETLIFY=${NETLIFY}`).toEqual({ paths: null, csrf: null });
+    }
     const options = await withNetlifyEnv(kitOptions);
     expect((options.paths as { origin?: string }).origin).toBeUndefined();
     expect((options.csrf as { trustedOrigins: string[] }).trustedOrigins).toEqual([]);
