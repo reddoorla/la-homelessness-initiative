@@ -173,3 +173,9 @@ The smoke suite's `main` and `main article` markers are in the server HTML, so t
 One kit 3 change nobody had written down: `version.pollInterval` now defaults to one hour, not 0. An open tab asks for `/_app/version.json` hourly, and after a deploy its next client navigation is a full reload. On a one-page site that is harmless.
 
 Mutations, each put back and seen red: 988's old resting colour and 211's old hover colour; the key removed; the live region mounted together with its text; `inert` removed; `paths.origin` set only when `NETLIFY` is; `data-hydrated` never set. The `/contact` test (`contact-form-e2e.spec.ts:49`) failed once on a cold start with retries off, the flake recorded on 12-10.
+
+## 2026-12-28 — The links beside CALL 988 and CALL 211 are readable too (`claude/issue-cleanup-16-links`, into `staging`)
+
+"text or chat 988" and "Go to 211LA.org" had the colours the CALL labels had before 12-26: `light-pink` on `masthead-pink`, 1.72:1, and 2.92:1 under the pointer. They now take the same pair, `dark-pink` #76062e (8.16:1) and `night` #001855 on hover (11.87:1). They were left alone on 12-26 because the operator's answer, "Only the crisis buttons", was to a question that did not name them. Asked about them by name, he said "Darken them too" (reddoor-workspace `decisions/2026-12-26-2014-la-sites-links-beside-crisis-buttons.md`). The same change is on reddoorla/la-homelessness-youth.
+
+`tests/smoke/help-modal.spec.ts` now checks all four links. The fade on these two runs on the link and not on the label inside it, so the test's wait covers the whole link; waiting on the label alone could have read the colour before a hover had changed it.
