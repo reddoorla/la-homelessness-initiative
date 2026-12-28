@@ -34,6 +34,10 @@ function attachConsoleWatcher(page: Page, extraAllowed: RegExp[] = []) {
   return errors;
 }
 
+// The first navigation can meet a cold dev server that compiles for well over the
+// default 30 s before it hydrates (contact-form-e2e.spec.ts has the same allowance).
+test.describe.configure({ timeout: 90_000 });
+
 for (const route of smokeRoutes) {
   test(`${route.path} (${route.name}) loads with no console errors`, async ({ page }) => {
     const errors = attachConsoleWatcher(page);
@@ -46,6 +50,8 @@ for (const route of smokeRoutes) {
         page.locator(route.hydrationMarker),
         `hydration marker "${route.hydrationMarker}" on ${route.path}`,
       ).toBeVisible();
+      // Set by +layout.svelte's onMount, so only a page the client took over has it.
+      await page.locator("html[data-hydrated]").waitFor({ state: "attached" });
     }
     expect(errors, `console errors on ${route.path}`).toEqual([]);
   });
