@@ -23,6 +23,9 @@ test.beforeAll(async () => {
   vite = await createServer({
     root: repoRoot,
     configFile: resolve(repoRoot, "vite.config.ts"),
+    // Its own dependency cache: on the smoke suite's, whichever server wrote
+    // last left the other answering 500 on every page (15 red specs, 12-30).
+    cacheDir: resolve(repoRoot, "node_modules/.vite-privacy-spec"),
     logLevel: "silent",
     server: { middlewareMode: true, hmr: false, ws: false },
     appType: "custom",

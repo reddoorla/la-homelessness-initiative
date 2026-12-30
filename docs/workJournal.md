@@ -193,3 +193,9 @@ Lands on `staging`. Production gets it at the operator's next staging → main p
 ## 2026-12-30 — The privacy page says Google Analytics counts sent forms
 
 The site sends Google Analytics one `generate_lead` event for each stored form from 0.127.0. The privacy page now says so where it describes Google Analytics: "It also counts when a contact form is sent, but not what you write in it." The effective date moves to today. The operator approved the sentence for every site that sends the event (reddoorla/reddoor-workspace `decisions/2026-12-29-2145-julia-privacy-lead-event.md`). `privacy-render.spec.ts` now runs in one worker: two workers each started Vite on the same dependency cache, and on a cold cache one of them failed with "new version of the pre-bundle".
+
+The first CI run with the new test went red on 15 smoke specs, all because the home page
+answered 500. The privacy spec starts its own Vite server, and it shared the smoke suite's
+dependency cache: when both filled a cold cache at once, the site's server was left asking
+for files that had been replaced. It had been a matter of timing since the spec was written.
+The spec now keeps its own cache.
