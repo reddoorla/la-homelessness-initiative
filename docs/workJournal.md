@@ -179,3 +179,23 @@ Mutations, each put back and seen red: 988's old resting colour and 211's old ho
 "text or chat 988" and "Go to 211LA.org" had the colours the CALL labels had before 12-26: `light-pink` on `masthead-pink`, 1.72:1, and 2.92:1 under the pointer. They now take the same pair, `dark-pink` #76062e (8.16:1) and `night` #001855 on hover (11.87:1). They were left alone on 12-26 because the operator's answer, "Only the crisis buttons", was to a question that did not name them. Asked about them by name, he said "Darken them too" (reddoor-workspace `decisions/2026-12-26-2014-la-sites-links-beside-crisis-buttons.md`). The same change is on reddoorla/la-homelessness-youth.
 
 `tests/smoke/help-modal.spec.ts` now checks all four links. The fade on these two runs on the link and not on the label inside it, so the test's wait covers the whole link; waiting on the label alone could have read the colour before a hover had changed it.
+
+## 2026-12-30 — Maintenance tools 0.127.0
+
+With this version a stored form sends Google Analytics one `generate_lead` event, with the form's type and no visitor details. Submissions filed as spam count too. The form shows its own error text for every failed send, so nothing on the page changes.
+
+`main-gate.yml` is the current template: a failure that is not the network's is reported at once instead of after 40 seconds (reddoorla/reddoor-maintenance#1897).
+
+`.gitignore`, `.prettierrc.json` and `lighthouserc.json` match the fleet's shared versions (reddoorla/reddoor-maintenance#1007). The Prettier file loses an override that named the Svelte parser, which the plugin already chooses; no file's formatting changed.
+
+Lands on `staging`. Production gets it at the operator's next staging → main promotion.
+
+## 2026-12-30 — The privacy page says Google Analytics counts sent forms
+
+The site sends Google Analytics one `generate_lead` event for each stored form from 0.127.0. The privacy page now says so where it describes Google Analytics: "It also counts when a contact form is sent, but not what you write in it." The effective date moves to today. The operator approved the sentence for every site that sends the event (reddoorla/reddoor-workspace `decisions/2026-12-29-2145-julia-privacy-lead-event.md`). `privacy-render.spec.ts` now runs in one worker: two workers each started Vite on the same dependency cache, and on a cold cache one of them failed with "new version of the pre-bundle".
+
+The first CI run with the new test went red on 15 smoke specs, all because the home page
+answered 500. The privacy spec starts its own Vite server, and it shared the smoke suite's
+dependency cache: when both filled a cold cache at once, the site's server was left asking
+for files that had been replaced. It had been a matter of timing since the spec was written.
+The spec now keeps its own cache.
