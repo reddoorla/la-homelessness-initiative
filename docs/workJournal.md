@@ -189,3 +189,7 @@ With this version a stored form sends Google Analytics one `generate_lead` event
 `.gitignore`, `.prettierrc.json` and `lighthouserc.json` match the fleet's shared versions (reddoorla/reddoor-maintenance#1007). The Prettier file loses an override that named the Svelte parser, which the plugin already chooses; no file's formatting changed.
 
 Lands on `staging`. Production gets it at the operator's next staging → main promotion.
+
+## 2026-12-30 — The privacy page says Google Analytics counts sent forms
+
+The site sends Google Analytics one `generate_lead` event for each stored form from 0.127.0. The privacy page now says so where it describes Google Analytics: "It also counts when a contact form is sent, but not what you write in it." The effective date moves to today. The operator approved the sentence for every site that sends the event (reddoorla/reddoor-workspace `decisions/2026-12-29-2145-julia-privacy-lead-event.md`). `privacy-render.spec.ts` now runs in one worker: two workers each started Vite on the same dependency cache, and on a cold cache one of them failed with "new version of the pre-bundle".
