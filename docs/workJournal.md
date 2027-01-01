@@ -199,3 +199,8 @@ answered 500. The privacy spec starts its own Vite server, and it shared the smo
 dependency cache: when both filled a cold cache at once, the site's server was left asking
 for files that had been replaced. It had been a matter of timing since the spec was written.
 The spec now keeps its own cache.
+
+CodeQL read the new privacy test's tag stripping as an unsafe HTML cleaner and stopped the
+promotion on two high alerts. Nothing a visitor runs was involved. The test now splits the
+text out between tags instead. Pull requests into `staging` do not run CodeQL, so an alert
+like this shows only at the promotion.
