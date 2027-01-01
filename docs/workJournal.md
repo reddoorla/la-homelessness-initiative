@@ -204,3 +204,7 @@ CodeQL read the new privacy test's tag stripping as an unsafe HTML cleaner and s
 promotion on two high alerts. Nothing a visitor runs was involved. The test now splits the
 text out between tags instead. Pull requests into `staging` do not run CodeQL, so an alert
 like this shows only at the promotion.
+
+## 2027-01-01: the privacy page is dated January 4
+
+The operator merges on Monday, January 4, 2027, so the effective date moves from January 1 to that day. The policy promises a new effective date with each change, and the date has to be the day it goes live. If the promotion to `main` slips past January 4, the date moves again first.
