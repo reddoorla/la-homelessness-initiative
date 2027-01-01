@@ -11,7 +11,7 @@ import type { PageServerLoad } from "./$types";
 const PRIVACY = {
   legalName: "Reddoor Creative",
   contactEmail: "info@reddoorla.com",
-  effectiveDate: "2026-12-30",
+  effectiveDate: "2027-01-01",
 };
 
 export const load: PageServerLoad = () => ({
