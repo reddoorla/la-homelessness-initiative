@@ -71,10 +71,11 @@ for (const draft of [true, false]) {
 
 // GA4 gets a `generate_lead` event for each stored message (@reddoorla/maintenance 0.127.0).
 test("the policy says Google Analytics counts sent forms, only while the site has a form", async () => {
+  // The text between tags and Svelte's comment markers (which hold no ">").
   const words = (html: string) =>
     html
-      .replace(/<!--[\s\S]*?-->/g, "")
-      .replace(/<[^>]*>/g, "")
+      .split(/<[^>]*>/)
+      .join("")
       .replace(/\s+/g, " ");
   expect(words((await renderPrivacy(false)).body)).toContain(
     "use the site. It also counts when a contact form is sent, but not what you write in it. Google sets cookies",
